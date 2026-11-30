@@ -1,0 +1,15 @@
+LightGBM Test Error Analysis
+============================
+Test samples: 1,013,790
+Threshold: 0.5
+Features: 8
+Identifiers available: ['user_id', 'item_id']
+
+TP: 439
+TN: 1,003,049
+FP: 9,876
+FN: 426
+
+Feature differences are descriptive, not causal.
+The split is stratified random, not chronological.
+No model retuning was performed on the test set.

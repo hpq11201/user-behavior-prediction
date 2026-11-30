@@ -1,0 +1,2 @@
+dataset,rows,positive_samples,negative_samples,positive_rate,threshold,roc_auc,pr_auc,precision,recall,f1,tn,fp,fn,tp,total_inference_seconds,milliseconds_per_1000_samples,model_file_bytes
+held_out_test,1013790,865,1012925,0.0008532339044575307,0.5,0.9221106053963503,0.05308712550449693,0.042559379544352884,0.507514450867052,0.07853309481216458,1003049,9876,426,439,0.702374299999974,0.692820307953298,289588

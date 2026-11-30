@@ -1,0 +1,27 @@
+Optuna-LightGBM Held-out Test Evaluation
+========================================
+
+Model parameters and threshold were not changed.
+Stage 3 split was stratified random, not chronological.
+Inference time is batch prediction wall-clock time.
+It excludes file loading and model loading.
+The test set is evaluated here without tuning.
+
+dataset: held_out_test
+rows: 1013790
+positive_samples: 865
+negative_samples: 1012925
+positive_rate: 0.0008532339044575307
+threshold: 0.5
+roc_auc: 0.9221106053963503
+pr_auc: 0.05308712550449693
+precision: 0.042559379544352884
+recall: 0.507514450867052
+f1: 0.07853309481216458
+tn: 1003049
+fp: 9876
+fn: 426
+tp: 439
+total_inference_seconds: 0.702374299999974
+milliseconds_per_1000_samples: 0.692820307953298
+model_file_bytes: 289588

@@ -1,0 +1,18 @@
+LightGBM Learning Curve Evaluation
+================================
+
+Model: Optuna-tuned LightGBM
+Split: Stage 3 stratified random split
+Training strategy: 20:1 negative undersampling
+Training rows: 127,113
+Validation rows: 2,027,577
+Training positive rate: 4.761905%
+Validation positive rate: 0.085274%
+Best iteration: 193
+
+Important limitations:
+Training and validation class proportions differ.
+PR-AUC gaps should not be treated as direct
+proof of overfitting.
+The validation set was also used during Optuna tuning.
+This is not an independent test-set evaluation.

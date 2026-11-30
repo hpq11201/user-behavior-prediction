@@ -16,3 +16,5 @@ xgboost
 optuna
 imbalanced-learn
 shap
+streamlit
+plotly
