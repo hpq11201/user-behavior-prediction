@@ -1,4 +1,3 @@
-
 """Dashboard 1: activity level and category preferences."""
 
 from pathlib import Path
@@ -8,10 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-CSV_PATH = (
-    ROOT / "reports" / "dashboard1"
-    / "12_activity_category_preference.csv"
-)
+CSV_PATH = ROOT / "reports" / "dashboard1" / "12_activity_category_preference.csv"
 
 LEVELS = ["Low", "Medium", "High"]
 LEVEL_NAMES = {
@@ -45,9 +41,7 @@ def load_preference_data():
     if not data["activity_level"].isin(LEVELS).all():
         raise ValueError("存在未知的活跃度等级")
 
-    if data.duplicated(
-        ["activity_level", "category_id"]
-    ).any():
+    if data.duplicated(["activity_level", "category_id"]).any():
         raise ValueError("存在重复的活跃度与类目组合")
 
     if (data["behavior_count"] < 0).any():
@@ -68,10 +62,7 @@ def show_activity_preference():
     st.divider()
     st.subheader("12｜用户活跃度与商品类目偏好")
 
-    st.caption(
-        "展示低、中、高活跃度分组分别排名前 5 "
-        "的商品类目及对应行为次数。"
-    )
+    st.caption("展示低、中、高活跃度分组分别排名前 5 " "的商品类目及对应行为次数。")
 
     try:
         data = load_preference_data()
@@ -96,19 +87,13 @@ def show_activity_preference():
         key="d12_chart_type",
     )
 
-    subset = data[
-        data["activity_level"].isin(selected_levels)
-    ].copy()
+    subset = data[data["activity_level"].isin(selected_levels)].copy()
 
     if subset.empty:
         st.warning("当前没有选择任何活跃度分组。")
         return
 
-    level_order = [
-        LEVEL_NAMES[level]
-        for level in LEVELS
-        if level in selected_levels
-    ]
+    level_order = [LEVEL_NAMES[level] for level in LEVELS if level in selected_levels]
 
     top5_total = int(subset["behavior_count"].sum())
 
@@ -121,8 +106,7 @@ def show_activity_preference():
     )
 
     st.caption(
-        "行为次数合计仅包含各活跃度组的 Top 5 类目，"
-        "不是各活跃度组的全部行为次数。"
+        "行为次数合计仅包含各活跃度组的 Top 5 类目，" "不是各活跃度组的全部行为次数。"
     )
 
     st.markdown("#### 不同活跃度分组的类目表现")
@@ -170,14 +154,12 @@ def show_activity_preference():
         plot_data = subset.copy()
 
         # Only normalize within each group's reported Top 5.
-        group_totals = plot_data.groupby(
-            "activity_level"
-        )["behavior_count"].transform("sum")
+        group_totals = plot_data.groupby("activity_level")["behavior_count"].transform(
+            "sum"
+        )
 
         plot_data["Top 5 组内占比(%)"] = (
-            plot_data["behavior_count"]
-            / group_totals
-            * 100
+            plot_data["behavior_count"] / group_totals * 100
         )
 
         fig = px.bar(
@@ -192,7 +174,7 @@ def show_activity_preference():
         )
         fig.update_layout(height=460)
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.caption(
         "活跃度组之间的行为次数不能直接解释为"
@@ -220,10 +202,7 @@ def show_activity_preference():
     )
 
     if common:
-        st.write(
-            "共同出现的类目 ID："
-            + "、".join(str(x) for x in sorted(common))
-        )
+        st.write("共同出现的类目 ID：" + "、".join(str(x) for x in sorted(common)))
 
     st.markdown("#### 类目偏好统计明细")
 
@@ -245,14 +224,12 @@ def show_activity_preference():
     st.dataframe(
         detail,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     st.download_button(
         "下载当前类目偏好 CSV",
-        data=detail.to_csv(
-            index=False
-        ).encode("utf-8-sig"),
+        data=detail.to_csv(index=False).encode("utf-8-sig"),
         file_name="activity_category_preference.csv",
         mime="text/csv",
         key="d12_download",

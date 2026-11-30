@@ -1,4 +1,3 @@
-
 """Dashboard 2: model performance comparison."""
 
 from pathlib import Path
@@ -8,10 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-CSV_PATH = (
-    ROOT / "reports" / "dashboard2"
-    / "13_model_comparison_summary.csv"
-)
+CSV_PATH = ROOT / "reports" / "dashboard2" / "13_model_comparison_summary.csv"
 
 
 @st.cache_data
@@ -91,13 +87,9 @@ def show_model_comparison():
         key="d2_model_metric",
     )
 
-    metric_column = (
-        "pr_auc" if metric == "PR-AUC" else "roc_auc"
-    )
+    metric_column = "pr_auc" if metric == "PR-AUC" else "roc_auc"
 
-    ranking = data.sort_values(
-        metric_column, ascending=True
-    ).copy()
+    ranking = data.sort_values(metric_column, ascending=True).copy()
 
     fig = px.bar(
         ranking,
@@ -123,7 +115,7 @@ def show_model_comparison():
         xaxis_range=[0, 1],
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.markdown("#### ROC-AUC 与 PR-AUC 综合对比")
 
@@ -157,7 +149,7 @@ def show_model_comparison():
         xaxis_title="模型",
     )
 
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
 
     st.markdown("#### 模型评估明细")
 
@@ -174,21 +166,17 @@ def show_model_comparison():
     st.dataframe(
         detail,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     if len(data) >= 2:
-        ordered = data.sort_values(
-            "pr_auc", ascending=False
-        )
+        ordered = data.sort_values("pr_auc", ascending=False)
 
         best = ordered.iloc[0]
         second = ordered.iloc[1]
 
         if second["pr_auc"] > 0:
-            improvement = (
-                best["pr_auc"] / second["pr_auc"] - 1
-            ) * 100
+            improvement = (best["pr_auc"] / second["pr_auc"] - 1) * 100
 
             st.info(
                 f"在当前 CSV 的模型中，"

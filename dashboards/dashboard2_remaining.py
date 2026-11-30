@@ -1,4 +1,3 @@
-
 """Dashboard 2: existing model evaluation results.
 
 Reads the original PNG, CSV, and TXT files.
@@ -39,30 +38,21 @@ SECTIONS = [
         "title": "预测阈值敏感性",
         "images": ["03_threshold_sensitivity.png"],
         "csvs": ["03_threshold_sensitivity.csv"],
-        "note": (
-            "用于观察不同预测阈值下的评估结果。"
-            "实际指标以源 CSV 为准。"
-        ),
+        "note": ("用于观察不同预测阈值下的评估结果。" "实际指标以源 CSV 为准。"),
     },
     {
         "number": "04",
         "title": "标准化混淆矩阵",
         "images": ["04_normalized_confusion_matrix.png"],
         "csvs": ["04_normalized_confusion_matrix.csv"],
-        "note": (
-            "混淆矩阵展示模型分类表现。"
-            "标准化结果不能直接当作原始样本数量。"
-        ),
+        "note": ("混淆矩阵展示模型分类表现。" "标准化结果不能直接当作原始样本数量。"),
     },
     {
         "number": "05",
         "title": "预测概率校准",
         "images": ["05_probability_calibration.png"],
         "csvs": [],
-        "note": (
-            "当前文件夹只有概率校准 PNG 图片，"
-            "不额外推算或编造曲线点位。"
-        ),
+        "note": ("当前文件夹只有概率校准 PNG 图片，" "不额外推算或编造曲线点位。"),
     },
     {
         "number": "06",
@@ -92,20 +82,14 @@ SECTIONS = [
         "title": "用户分层模型表现",
         "images": ["08_user_stratified_performance.png"],
         "csvs": ["08_user_stratified_performance.csv"],
-        "note": (
-            "比较不同用户分组上的模型评估结果。"
-            "分组定义应参考源分析程序。"
-        ),
+        "note": ("比较不同用户分组上的模型评估结果。" "分组定义应参考源分析程序。"),
     },
     {
         "number": "09",
         "title": "商品分层模型表现",
         "images": ["09_item_stratified_performance.png"],
         "csvs": ["09_item_stratified_performance.csv"],
-        "note": (
-            "比较不同商品分组的模型表现。"
-            "各分组的指标需结合样本量理解。"
-        ),
+        "note": ("比较不同商品分组的模型表现。" "各分组的指标需结合样本量理解。"),
     },
     {
         "number": "10",
@@ -182,10 +166,7 @@ def show_csv(filename, section_number):
         f"查看数据｜{filename}（{len(df):,} 行）",
         expanded=False,
     ):
-        st.caption(
-            "以下内容直接读取原始 CSV。"
-            "表格可以排序，不修改源文件。"
-        )
+        st.caption("以下内容直接读取原始 CSV。" "表格可以排序，不修改源文件。")
 
         if df.empty:
             st.info("该文件没有数据行。")
@@ -207,15 +188,12 @@ def show_csv(filename, section_number):
         st.dataframe(
             view.head(1000),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             height=300,
         )
 
         if len(view) > 1000:
-            st.caption(
-                "页面只预览前 1,000 行，"
-                "下载的数据包含全部原始记录。"
-            )
+            st.caption("页面只预览前 1,000 行，" "下载的数据包含全部原始记录。")
 
         st.download_button(
             "下载原始 CSV",
@@ -241,7 +219,7 @@ def show_section(section):
             st.image(
                 str(image_path),
                 caption=filename,
-                use_container_width=True,
+                width="stretch",
             )
         else:
             st.warning(f"缺少图片：{filename}")
@@ -286,10 +264,7 @@ def show_remaining_evaluation():
         )
     ]
 
-    available = sum(
-        (DATA_DIR / filename).is_file()
-        for filename in all_files
-    )
+    available = sum((DATA_DIR / filename).is_file() for filename in all_files)
 
     a, b, c = st.columns(3)
     a.metric("扩展分析主题", len(SECTIONS))
@@ -297,23 +272,15 @@ def show_remaining_evaluation():
     c.metric("实际找到的文件", available)
 
     if available != len(all_files):
-        st.warning(
-            "部分结果文件未找到。"
-            "请检查 reports/dashboard2 文件夹。"
-        )
+        st.warning("部分结果文件未找到。" "请检查 reports/dashboard2 文件夹。")
 
     st.markdown("#### 选择评估内容")
 
     tabs = st.tabs(list(SECTION_GROUPS.keys()))
 
-    for tab, sections in zip(
-        tabs, SECTION_GROUPS.values()
-    ):
+    for tab, sections in zip(tabs, SECTION_GROUPS.values()):
         with tab:
-            names = {
-                f"{item['number']}｜{item['title']}": item
-                for item in sections
-            }
+            names = {f"{item['number']}｜{item['title']}": item for item in sections}
 
             selected_name = st.selectbox(
                 "选择分析模块",

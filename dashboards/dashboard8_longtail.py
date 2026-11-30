@@ -1,4 +1,3 @@
-
 """Dashboard 1 - Category long-tail and Pareto analysis."""
 
 from pathlib import Path
@@ -59,21 +58,13 @@ def load_longtail():
     if total_behavior <= 0 or total_purchase <= 0:
         raise ValueError("累计行为或购买次数不能为零")
 
-    df["cumulative_behavior_share"] = (
-        df["total_behaviors"].cumsum() / total_behavior
-    )
-    df["cumulative_purchase_share"] = (
-        df["purchases"].cumsum() / total_purchase
-    )
+    df["cumulative_behavior_share"] = df["total_behaviors"].cumsum() / total_behavior
+    df["cumulative_purchase_share"] = df["purchases"].cumsum() / total_purchase
 
     df["rank"] = np.arange(1, len(df) + 1)
     df["category_percent"] = df["rank"] / len(df) * 100
-    df["behavior_percent"] = (
-        df["cumulative_behavior_share"] * 100
-    )
-    df["purchase_percent"] = (
-        df["cumulative_purchase_share"] * 100
-    )
+    df["behavior_percent"] = df["cumulative_behavior_share"] * 100
+    df["purchase_percent"] = df["cumulative_purchase_share"] * 100
 
     return df
 
@@ -82,8 +73,7 @@ def show_category_longtail():
     st.divider()
     st.subheader("08｜商品类目长尾分析")
     st.caption(
-        "按类目累计行为次数由高到低排序，"
-        "观察少数类目对行为与购买次数的累计贡献。"
+        "按类目累计行为次数由高到低排序，" "观察少数类目对行为与购买次数的累计贡献。"
     )
 
     try:
@@ -118,12 +108,8 @@ def show_category_longtail():
     top_n = math.ceil(n * top_percent / 100)
     top_data = data.iloc[:top_n].copy()
 
-    behavior_share = float(
-        top_data["cumulative_behavior_share"].iloc[-1] * 100
-    )
-    purchase_share = float(
-        top_data["cumulative_purchase_share"].iloc[-1] * 100
-    )
+    behavior_share = float(top_data["cumulative_behavior_share"].iloc[-1] * 100)
+    purchase_share = float(top_data["cumulative_purchase_share"].iloc[-1] * 100)
 
     behavior_target_count = int(
         np.searchsorted(
@@ -205,7 +191,7 @@ def show_category_longtail():
         yaxis=dict(range=[0, 105]),
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.markdown("#### 达到目标贡献所需的类目数")
 
@@ -215,17 +201,13 @@ def show_category_longtail():
                 "指标": "累计行为次数",
                 "目标贡献": f"{target_share}%",
                 "需要类目数": behavior_target_count,
-                "类目占比(%)": round(
-                    behavior_target_count / n * 100, 2
-                ),
+                "类目占比(%)": round(behavior_target_count / n * 100, 2),
             },
             {
                 "指标": "累计购买次数",
                 "目标贡献": f"{target_share}%",
                 "需要类目数": purchase_target_count,
-                "类目占比(%)": round(
-                    purchase_target_count / n * 100, 2
-                ),
+                "类目占比(%)": round(purchase_target_count / n * 100, 2),
             },
         ]
     )
@@ -233,7 +215,7 @@ def show_category_longtail():
     st.dataframe(
         result,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     st.caption(
@@ -283,7 +265,7 @@ def show_category_longtail():
         height=400,
     )
 
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
 
     st.markdown("#### 类目长尾统计明细")
 
@@ -317,11 +299,10 @@ def show_category_longtail():
     st.dataframe(
         display.head(100),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
     st.caption(
-        "页面仅预览当前 Top 范围内的前 100 条，"
-        "下载包含当前 Top 范围内的全部类目。"
+        "页面仅预览当前 Top 范围内的前 100 条，" "下载包含当前 Top 范围内的全部类目。"
     )
 
     st.download_button(

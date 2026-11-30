@@ -1,4 +1,3 @@
-
 """Dashboard 1: behavior transition matrix."""
 
 from pathlib import Path
@@ -9,10 +8,7 @@ import plotly.express as px
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-CSV_PATH = (
-    ROOT / "reports" / "dashboard1"
-    / "10_behavior_transition_matrix.csv"
-)
+CSV_PATH = ROOT / "reports" / "dashboard1" / "10_behavior_transition_matrix.csv"
 
 BEHAVIORS = {
     1: "浏览",
@@ -41,9 +37,7 @@ def load_transitions():
     if missing:
         raise ValueError(f"CSV 缺少字段：{sorted(missing)}")
 
-    if data.duplicated(
-        ["behavior_type", "next_behavior"]
-    ).any():
+    if data.duplicated(["behavior_type", "next_behavior"]).any():
         raise ValueError("存在重复的行为转移组合")
 
     if (
@@ -62,16 +56,12 @@ def load_transitions():
         raise ValueError("转移次数不能为负数")
 
     # Recalculate probabilities from actual transition counts.
-    row_totals = data.groupby(
-        "behavior_type"
-    )["transition_count"].transform("sum")
+    row_totals = data.groupby("behavior_type")["transition_count"].transform("sum")
 
     if (row_totals == 0).any():
         raise ValueError("存在没有转移记录的行为类型")
 
-    data["实际转移比例"] = (
-        data["transition_count"] / row_totals
-    )
+    data["实际转移比例"] = data["transition_count"] / row_totals
 
     # Check whether the probabilities in the original CSV agree.
     if not np.allclose(
@@ -122,14 +112,12 @@ def show_behavior_transitions():
     total_transitions = int(data["transition_count"].sum())
 
     browse_repeat = data.loc[
-        (data["behavior_type"] == 1)
-        & (data["next_behavior"] == 1),
+        (data["behavior_type"] == 1) & (data["next_behavior"] == 1),
         "实际转移比例",
     ].iloc[0]
 
     cart_to_buy = data.loc[
-        (data["behavior_type"] == 3)
-        & (data["next_behavior"] == 4),
+        (data["behavior_type"] == 3) & (data["next_behavior"] == 4),
         "实际转移比例",
     ].iloc[0]
 
@@ -142,11 +130,7 @@ def show_behavior_transitions():
         f"{cart_to_buy * 100:.2f}%",
     )
 
-    value_col = (
-        "转移比例(%)"
-        if metric_name == "转移比例 (%)"
-        else "transition_count"
-    )
+    value_col = "转移比例(%)" if metric_name == "转移比例 (%)" else "transition_count"
 
     matrix = data.pivot(
         index="当前行为",
@@ -192,20 +176,16 @@ def show_behavior_transitions():
     )
     fig.update_layout(height=480)
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.caption(
         "每行代表当前行为，所有下一行为的转移比例之和约为 100%。"
         "切换展示指标可以分别查看比例和次数。"
     )
 
-    st.markdown(
-        f"#### 当前行为「{selected_behavior}」的下一步去向"
-    )
+    st.markdown(f"#### 当前行为「{selected_behavior}」的下一步去向")
 
-    selected_data = data.loc[
-        data["当前行为"] == selected_behavior
-    ].copy()
+    selected_data = data.loc[data["当前行为"] == selected_behavior].copy()
 
     selected_data["下一行为"] = pd.Categorical(
         selected_data["下一行为"],
@@ -227,16 +207,12 @@ def show_behavior_transitions():
     )
 
     bar.update_traces(
-        texttemplate=(
-            "%{y:.2f}"
-            if metric_name == "转移比例 (%)"
-            else "%{y:,.0f}"
-        ),
+        texttemplate=("%{y:.2f}" if metric_name == "转移比例 (%)" else "%{y:,.0f}"),
         textposition="outside",
     )
     bar.update_layout(height=430)
 
-    st.plotly_chart(bar, use_container_width=True)
+    st.plotly_chart(bar, width="stretch")
 
     st.markdown("#### 行为转移数据明细")
 
@@ -256,7 +232,7 @@ def show_behavior_transitions():
     st.dataframe(
         detail,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     st.info(

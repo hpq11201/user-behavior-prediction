@@ -1,4 +1,3 @@
-
 """Dashboard 1: view-depth and purchase-label analysis."""
 
 from pathlib import Path
@@ -9,14 +8,17 @@ import plotly.express as px
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-CSV_PATH = (
-    ROOT / "reports" / "dashboard1"
-    / "11_behavior_depth_conversion.csv"
-)
+CSV_PATH = ROOT / "reports" / "dashboard1" / "11_behavior_depth_conversion.csv"
 
 BIN_ORDER = [
-    "0", "1", "2", "3-5",
-    "6-10", "11-20", "21-50", "51+",
+    "0",
+    "1",
+    "2",
+    "3-5",
+    "6-10",
+    "11-20",
+    "21-50",
+    "51+",
 ]
 
 
@@ -104,9 +106,7 @@ def show_behavior_depth():
         key="d11_metric",
     )
 
-    subset = data[
-        data["view_bin"].astype(str).isin(selected_bins)
-    ].copy()
+    subset = data[data["view_bin"].astype(str).isin(selected_bins)].copy()
 
     if subset.empty:
         st.warning("当前没有选中的浏览深度分组。")
@@ -117,11 +117,9 @@ def show_behavior_depth():
     total_pairs = int(subset["pairs"].sum())
 
     weighted_rate = (
-        float(
-            (subset["pairs"] * subset["purchase_rate"]).sum()
-            / total_pairs * 100
-        )
-        if total_pairs else 0.0
+        float((subset["pairs"] * subset["purchase_rate"]).sum() / total_pairs * 100)
+        if total_pairs
+        else 0.0
     )
 
     cards = st.columns(4)
@@ -135,11 +133,7 @@ def show_behavior_depth():
 
     st.markdown("#### 不同浏览深度的购买表现")
 
-    value_col = (
-        "purchase_rate_pct"
-        if metric == "购买标签比例 (%)"
-        else "pairs"
-    )
+    value_col = "purchase_rate_pct" if metric == "购买标签比例 (%)" else "pairs"
 
     fig = px.bar(
         subset,
@@ -156,11 +150,7 @@ def show_behavior_depth():
     )
 
     fig.update_traces(
-        texttemplate=(
-            "%{y:.2f}%"
-            if value_col == "purchase_rate_pct"
-            else "%{y:,.0f}"
-        ),
+        texttemplate=("%{y:.2f}%" if value_col == "purchase_rate_pct" else "%{y:,.0f}"),
         textposition="outside",
         hovertemplate=(
             "浏览深度：%{x}<br>"
@@ -181,7 +171,7 @@ def show_behavior_depth():
         categoryarray=BIN_ORDER,
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.markdown("#### 各分组样本量与购买标签比例")
 
@@ -199,7 +189,7 @@ def show_behavior_depth():
     )
     fig2.update_layout(height=430)
 
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
 
     st.warning(
         "注意：浏览深度为 0 的分组，"
@@ -229,12 +219,11 @@ def show_behavior_depth():
     st.dataframe(
         detail,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     st.caption(
-        "总体购买标签比例按各组样本量加权，"
-        "不能直接将各分组百分比取简单平均。"
+        "总体购买标签比例按各组样本量加权，" "不能直接将各分组百分比取简单平均。"
     )
 
     st.download_button(

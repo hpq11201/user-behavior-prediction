@@ -1,4 +1,3 @@
-
 """Dashboard 1: product exposure and purchase-event ratio analysis."""
 
 from pathlib import Path
@@ -8,10 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
-CSV_PATH = (
-    ROOT / "reports" / "dashboard1"
-    / "09_item_exposure_conversion_quadrant.csv"
-)
+CSV_PATH = ROOT / "reports" / "dashboard1" / "09_item_exposure_conversion_quadrant.csv"
 
 
 @st.cache_data(show_spinner="正在读取商品曝光分析数据...")
@@ -22,9 +18,14 @@ def load_data():
     df = pd.read_csv(CSV_PATH)
 
     required = {
-        "item_id", "category_id", "total_behaviors",
-        "views", "purchases", "users",
-        "view_to_purchase_pct", "quadrant",
+        "item_id",
+        "category_id",
+        "total_behaviors",
+        "views",
+        "purchases",
+        "users",
+        "view_to_purchase_pct",
+        "quadrant",
     }
     missing = required - set(df.columns)
     if missing:
@@ -88,8 +89,7 @@ def show_exposure_analysis():
     )
 
     subset = data[
-        data["quadrant"].isin(selected_groups)
-        & (data["views"] >= minimum_views)
+        data["quadrant"].isin(selected_groups) & (data["views"] >= minimum_views)
     ].copy()
 
     if subset.empty:
@@ -115,15 +115,12 @@ def show_exposure_analysis():
         .reset_index()
     )
 
-    summary["购买浏览次数比(%)"] = (
-        summary["购买次数"]
-        / summary["浏览次数"] * 100
-    )
+    summary["购买浏览次数比(%)"] = summary["购买次数"] / summary["浏览次数"] * 100
 
     st.dataframe(
         summary,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     fig_group = px.bar(
@@ -134,7 +131,7 @@ def show_exposure_analysis():
         title="不同原始分组的商品数量",
     )
     fig_group.update_layout(height=390)
-    st.plotly_chart(fig_group, use_container_width=True)
+    st.plotly_chart(fig_group, width="stretch")
 
     st.markdown("#### 商品浏览次数与购买/浏览次数比")
 
@@ -149,8 +146,10 @@ def show_exposure_analysis():
         y="view_to_purchase_pct",
         color="quadrant",
         custom_data=[
-            "商品 ID", "category_id",
-            "purchases", "users",
+            "商品 ID",
+            "category_id",
+            "purchases",
+            "users",
         ],
         title="当前筛选范围内浏览次数最高的商品",
         labels={
@@ -179,7 +178,7 @@ def show_exposure_analysis():
         annotation_text="原始分组界限：30 次浏览",
     )
 
-    st.plotly_chart(fig_scatter, use_container_width=True)
+    st.plotly_chart(fig_scatter, width="stretch")
 
     st.caption(
         "散点图只展示浏览次数最高的部分商品，不代表随机抽样。"
@@ -190,9 +189,13 @@ def show_exposure_analysis():
     st.markdown("#### 商品统计明细")
 
     display_columns = [
-        "item_id", "category_id", "views",
-        "purchases", "users",
-        "view_to_purchase_pct", "quadrant",
+        "item_id",
+        "category_id",
+        "views",
+        "purchases",
+        "users",
+        "view_to_purchase_pct",
+        "quadrant",
     ]
 
     sort_choice = st.selectbox(
@@ -207,23 +210,19 @@ def show_exposure_analysis():
         "购买/浏览次数比": "view_to_purchase_pct",
     }[sort_choice]
 
-    sorted_data = subset.sort_values(
-        sort_column, ascending=False
-    )
+    sorted_data = subset.sort_values(sort_column, ascending=False)
 
     st.dataframe(
         sorted_data[display_columns].head(100),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     st.caption("页面预览前 100 条，下载包含全部筛选结果。")
 
     st.download_button(
         "下载筛选后的商品数据 CSV",
-        data=subset[display_columns].to_csv(
-            index=False
-        ).encode("utf-8-sig"),
+        data=subset[display_columns].to_csv(index=False).encode("utf-8-sig"),
         file_name="filtered_item_exposure.csv",
         mime="text/csv",
         key="d9_download",

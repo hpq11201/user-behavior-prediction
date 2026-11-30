@@ -1,4 +1,3 @@
-
 """Dashboard 1: interactive item analysis using existing CSV data."""
 
 from pathlib import Path
@@ -117,17 +116,13 @@ def show_item_analysis():
             st.warning("类目 ID 必须输入整数。")
             return
         subset = data.loc[
-            (data["category_id"] == category_id)
-            & (data["views"] >= min_views)
+            (data["category_id"] == category_id) & (data["views"] >= min_views)
         ]
     else:
         subset = data.loc[data["views"] >= min_views]
 
     if metric == "view_to_purchase_pct":
-        subset = subset.loc[
-            (subset["views"] > 0)
-            & subset[metric].notna()
-        ]
+        subset = subset.loc[(subset["views"] > 0) & subset[metric].notna()]
 
     if subset.empty:
         st.warning("当前筛选条件下没有符合要求的商品。")
@@ -158,10 +153,7 @@ def show_item_analysis():
         x=metric,
         y="商品 ID",
         orientation="h",
-        custom_data=[
-            "category_id", "views", "purchases",
-            "total_behaviors", "users"
-        ],
+        custom_data=["category_id", "views", "purchases", "total_behaviors", "users"],
         labels={metric: metric_name},
         title=f"商品 {metric_name} 排行榜",
     )
@@ -184,7 +176,7 @@ def show_item_analysis():
         yaxis_title="商品 ID",
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.markdown("#### 商品浏览与购买关系")
 
@@ -195,9 +187,7 @@ def show_item_analysis():
         scatter_data,
         x="views",
         y="purchases",
-        hover_data=[
-            "item_id", "category_id", "total_behaviors", "users"
-        ],
+        hover_data=["item_id", "category_id", "total_behaviors", "users"],
         labels={
             "views": "浏览次数",
             "purchases": "购买次数",
@@ -205,7 +195,7 @@ def show_item_analysis():
         title="浏览量最高的最多 500 件商品：浏览与购买次数",
     )
     fig2.update_layout(height=460)
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
 
     st.caption(
         "散点图只展示当前筛选范围内浏览次数最高的最多 500 件商品，"
@@ -215,14 +205,19 @@ def show_item_analysis():
 
     st.markdown("#### 商品排行榜明细")
     columns = [
-        "item_id", "category_id", "total_behaviors",
-        "views", "purchases", "users", "view_to_purchase_pct"
+        "item_id",
+        "category_id",
+        "total_behaviors",
+        "views",
+        "purchases",
+        "users",
+        "view_to_purchase_pct",
     ]
 
     st.dataframe(
         ranking.sort_values(metric, ascending=False)[columns],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     zero_view_count = int((data["views"] == 0).sum())
@@ -237,7 +232,7 @@ def show_item_analysis():
         st.dataframe(
             preview[columns],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
         st.caption(
             "这里仅预览前 1,000 条。"
@@ -246,9 +241,7 @@ def show_item_analysis():
         )
         st.download_button(
             "下载当前商品 Top N CSV",
-            ranking[columns].to_csv(
-                index=False
-            ).encode("utf-8-sig"),
+            ranking[columns].to_csv(index=False).encode("utf-8-sig"),
             file_name="item_top_n.csv",
             mime="text/csv",
             key="item_download",
