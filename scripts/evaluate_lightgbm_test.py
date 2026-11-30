@@ -1,4 +1,3 @@
-
 """Evaluate the saved Optuna-LightGBM on the held-out test set."""
 
 import time
@@ -53,11 +52,7 @@ def main():
     data = pd.read_parquet(TEST_PATH)
 
     label_column = next(
-        (
-            col
-            for col in ["label_purchase", "label", "target"]
-            if col in data.columns
-        ),
+        (col for col in ["label_purchase", "label", "target"] if col in data.columns),
         None,
     )
 
@@ -105,9 +100,7 @@ def main():
     for begin in range(0, len(x), BATCH_SIZE):
         end = min(begin + BATCH_SIZE, len(x))
 
-        prediction = model.predict_proba(
-            x.iloc[begin:end]
-        )
+        prediction = model.predict_proba(x.iloc[begin:end])
 
         probabilities[begin:end] = prediction[:, 1]
 
@@ -118,9 +111,7 @@ def main():
 
     predictions = (probabilities >= THRESHOLD).astype(int)
 
-    tn, fp, fn, tp = confusion_matrix(
-        y, predictions, labels=[0, 1]
-    ).ravel()
+    tn, fp, fn, tp = confusion_matrix(y, predictions, labels=[0, 1]).ravel()
 
     metrics = {
         "dataset": "held_out_test",
@@ -131,21 +122,15 @@ def main():
         "threshold": THRESHOLD,
         "roc_auc": float(roc_auc_score(y, probabilities)),
         "pr_auc": float(average_precision_score(y, probabilities)),
-        "precision": float(
-            precision_score(y, predictions, zero_division=0)
-        ),
-        "recall": float(
-            recall_score(y, predictions, zero_division=0)
-        ),
+        "precision": float(precision_score(y, predictions, zero_division=0)),
+        "recall": float(recall_score(y, predictions, zero_division=0)),
         "f1": float(f1_score(y, predictions, zero_division=0)),
         "tn": int(tn),
         "fp": int(fp),
         "fn": int(fn),
         "tp": int(tp),
         "total_inference_seconds": total_seconds,
-        "milliseconds_per_1000_samples": (
-            total_seconds / len(y) * 1000 * 1000
-        ),
+        "milliseconds_per_1000_samples": (total_seconds / len(y) * 1000 * 1000),
         "model_file_bytes": MODEL_PATH.stat().st_size,
     }
 
@@ -168,8 +153,12 @@ def main():
     for i in range(2):
         for j in range(2):
             ax.text(
-                j, i, f"{matrix.iloc[i, j]:,}",
-                ha="center", va="center", color="black",
+                j,
+                i,
+                f"{matrix.iloc[i, j]:,}",
+                ha="center",
+                va="center",
+                color="black",
             )
 
     fig.colorbar(image, ax=ax)
@@ -193,9 +182,7 @@ def main():
     fig.savefig(OUTPUT_DIR / "04_lightgbm_test_roc_curve.png", dpi=200)
     plt.close(fig)
 
-    precision_values, recall_values, _ = precision_recall_curve(
-        y, probabilities
-    )
+    precision_values, recall_values, _ = precision_recall_curve(y, probabilities)
 
     fig, ax = plt.subplots(figsize=(7, 5))
     ax.plot(
@@ -243,8 +230,16 @@ def main():
     print("=" * 65)
 
     for key in [
-        "roc_auc", "pr_auc", "precision", "recall", "f1",
-        "tn", "fp", "fn", "tp", "total_inference_seconds"
+        "roc_auc",
+        "pr_auc",
+        "precision",
+        "recall",
+        "f1",
+        "tn",
+        "fp",
+        "fn",
+        "tp",
+        "total_inference_seconds",
     ]:
         print(f"{key}: {metrics[key]}")
 

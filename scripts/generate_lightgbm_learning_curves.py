@@ -1,4 +1,3 @@
-
 """Generate real LightGBM learning curves for the evaluation report."""
 
 import json
@@ -21,11 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DATA_DIR = PROJECT_ROOT / "data" / "processed" / "stage3"
 PARAMS_PATH = (
-    PROJECT_ROOT
-    / "reports"
-    / "stage3"
-    / "optuna"
-    / "lightgbm_best_params.json"
+    PROJECT_ROOT / "reports" / "stage3" / "optuna" / "lightgbm_best_params.json"
 )
 OUTPUT_DIR = PROJECT_ROOT / "reports" / "model_evaluation_supplement"
 
@@ -79,10 +74,7 @@ def undersample_training_data(x, y):
         .index
     )
 
-    selected_indices = (
-        positive_indices.tolist()
-        + sampled_negative_indices.tolist()
-    )
+    selected_indices = positive_indices.tolist() + sampled_negative_indices.tolist()
 
     sampled_x = x.loc[selected_indices].copy()
     sampled_y = y.loc[selected_indices].copy()
@@ -137,16 +129,12 @@ def main():
     print("Loading training and validation data...")
 
     train_data = pd.read_parquet(DATA_DIR / "train.parquet")
-    validation_data = pd.read_parquet(
-        DATA_DIR / "validation.parquet"
-    )
+    validation_data = pd.read_parquet(DATA_DIR / "validation.parquet")
 
     label_column = find_label_column(train_data)
     feature_columns = select_features(train_data, label_column)
 
-    x_train, y_train = prepare_xy(
-        train_data, feature_columns, label_column
-    )
+    x_train, y_train = prepare_xy(train_data, feature_columns, label_column)
 
     x_validation, y_validation = prepare_xy(
         validation_data, feature_columns, label_column
@@ -162,10 +150,7 @@ def main():
     validation_positive_rate = float(y_validation.mean())
 
     print(f"Training positive rate: {train_positive_rate:.6%}")
-    print(
-        f"Validation positive rate: "
-        f"{validation_positive_rate:.6%}"
-    )
+    print(f"Validation positive rate: " f"{validation_positive_rate:.6%}")
 
     with PARAMS_PATH.open("r", encoding="utf-8") as file:
         best_params = json.load(file)
@@ -213,9 +198,7 @@ def main():
                 len(train_metrics["average_precision"]) + 1,
             ),
             "train_pr_auc": train_metrics["average_precision"],
-            "validation_pr_auc": validation_metrics[
-                "average_precision"
-            ],
+            "validation_pr_auc": validation_metrics["average_precision"],
             "train_roc_auc": train_metrics["auc"],
             "validation_roc_auc": validation_metrics["auc"],
         }

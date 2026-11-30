@@ -1,4 +1,3 @@
-
 """Analyze LightGBM prediction errors on the held-out test set."""
 
 from pathlib import Path
@@ -24,9 +23,9 @@ CASE_COUNT = 30
 LABEL_CANDIDATES = ["label_purchase", "label", "target"]
 IDENTIFIER_COLUMNS = ["user_id", "item_id", "category_id"]
 
-EXCLUDED_COLUMNS = set(LABEL_CANDIDATES) | set(
-    IDENTIFIER_COLUMNS
-) | {"timestamp", "event_date"}
+EXCLUDED_COLUMNS = (
+    set(LABEL_CANDIDATES) | set(IDENTIFIER_COLUMNS) | {"timestamp", "event_date"}
+)
 
 
 def main():
@@ -56,24 +55,13 @@ def main():
 
     feature_columns = list(model.feature_names_in_)
 
-    missing = [
-        col for col in feature_columns if col not in original.columns
-    ]
-    invalid = [
-        col for col in feature_columns if col in EXCLUDED_COLUMNS
-    ]
+    missing = [col for col in feature_columns if col not in original.columns]
+    invalid = [col for col in feature_columns if col in EXCLUDED_COLUMNS]
 
     if missing or invalid:
-        raise ValueError(
-            f"Missing features: {missing}; invalid features: {invalid}"
-        )
+        raise ValueError(f"Missing features: {missing}; invalid features: {invalid}")
 
-    x = (
-        original[feature_columns]
-        .copy()
-        .replace([np.inf, -np.inf], np.nan)
-        .fillna(0)
-    )
+    x = original[feature_columns].copy().replace([np.inf, -np.inf], np.nan).fillna(0)
 
     print(f"Test rows: {len(x):,}")
     print(f"Features: {len(feature_columns)}")
@@ -84,9 +72,7 @@ def main():
 
     for start in range(0, len(x), BATCH_SIZE):
         end = min(start + BATCH_SIZE, len(x))
-        probabilities[start:end] = model.predict_proba(
-            x.iloc[start:end]
-        )[:, 1]
+        probabilities[start:end] = model.predict_proba(x.iloc[start:end])[:, 1]
 
     if not np.isfinite(probabilities).all():
         raise ValueError("Invalid prediction probabilities.")
@@ -105,9 +91,7 @@ def main():
     )
 
     # Keep only identifiers that actually exist.
-    existing_ids = [
-        col for col in IDENTIFIER_COLUMNS if col in original.columns
-    ]
+    existing_ids = [col for col in IDENTIFIER_COLUMNS if col in original.columns]
 
     data = original[existing_ids + feature_columns].copy()
     data["actual_label"] = y
@@ -131,19 +115,16 @@ def main():
             "group": group,
             "sample_count": len(subset),
             "mean_predicted_probability": (
-                float(subset["predicted_probability"].mean())
-                if len(subset) else np.nan
+                float(subset["predicted_probability"].mean()) if len(subset) else np.nan
             ),
         }
 
         for feature in feature_columns:
             row[f"mean_{feature}"] = (
-                float(subset[feature].mean())
-                if len(subset) else np.nan
+                float(subset[feature].mean()) if len(subset) else np.nan
             )
             row[f"median_{feature}"] = (
-                float(subset[feature].median())
-                if len(subset) else np.nan
+                float(subset[feature].median()) if len(subset) else np.nan
             )
 
         summary_rows.append(row)
@@ -159,9 +140,7 @@ def main():
 
     for error_group, reference_group in [("FP", "TN"), ("FN", "TP")]:
         error_subset = data.loc[data["error_group"] == error_group]
-        reference_subset = data.loc[
-            data["error_group"] == reference_group
-        ]
+        reference_subset = data.loc[data["error_group"] == reference_group]
 
         for feature in feature_columns:
             error_mean = float(error_subset[feature].mean())
@@ -206,9 +185,7 @@ def main():
     )
 
     # 4. Error count chart.
-    chart_counts = [
-        int(counts.get(group, 0)) for group in ["TP", "FP", "FN"]
-    ]
+    chart_counts = [int(counts.get(group, 0)) for group in ["TP", "FP", "FN"]]
 
     fig, ax = plt.subplots(figsize=(8, 5))
     bars = ax.bar(["TP", "FP", "FN"], chart_counts)
