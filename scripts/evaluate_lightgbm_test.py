@@ -3,7 +3,7 @@
 import time
 from pathlib import Path
 
-import joblib
+import joblib  # type: ignore[import-untyped]
 import matplotlib
 
 matplotlib.use("Agg")
@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from sklearn.metrics import (  # noqa: E402
+from sklearn.metrics import (  # type: ignore[import-untyped]  # noqa: E402
     average_precision_score,
     confusion_matrix,
     f1_score,

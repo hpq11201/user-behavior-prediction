@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-import joblib
+import joblib  # type: ignore[import-untyped]
 import matplotlib
 
 matplotlib.use("Agg")
